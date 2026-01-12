@@ -1,0 +1,14 @@
+{
+  "name": "schedule-blueprint",
+  "scripts": {
+    "dev": "bun run --hot src/index.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.90.1",
+    "hono": "^4.11.3"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}
