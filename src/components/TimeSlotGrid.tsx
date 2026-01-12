@@ -40,6 +40,8 @@ function calculateRowSpan(startTime: string, endTime: string): number {
 export const TimeSlotGrid: FC<TimeSlotGridProps> = ({ slots, day }) => {
   const timeSlots = generateTimeSlots();
   const currentTime = new Date().toTimeString().slice(0, 5);
+  const currentHour = currentTime.split(':')[0] + ':00';
+  const currentMinutes = currentTime.split(':')[1];
 
   return (
     <div class="time-grid" id="time-grid">
@@ -47,12 +49,18 @@ export const TimeSlotGrid: FC<TimeSlotGridProps> = ({ slots, day }) => {
       <div class="time-labels">
         {timeSlots
           .filter((_, i) => i % 4 === 0)
-          .map((time) => (
-            <div class={`time-label ${time === currentTime ? 'current-time' : ''}`} data-time={time}>
-              {time}
-            </div>
-          ))}
+          .map((time) => {
+            const isCurrentHour = time === currentHour;
+            return (
+              <div class={`time-label ${isCurrentHour ? 'current-time' : ''}`} data-time={time}>
+                {isCurrentHour ? `${time.split(':')[0]}:${currentMinutes}` : time}
+              </div>
+            );
+          })}
       </div>
+
+      {/* Timeline guideline indicator */}
+      <div class="timeline-guide" id="timeline-guide"></div>
 
       {/* Activity slots */}
       <div
@@ -61,9 +69,6 @@ export const TimeSlotGrid: FC<TimeSlotGridProps> = ({ slots, day }) => {
         hx-trigger="load, activityUpdated from:body"
         hx-swap="innerHTML"
       >
-        {/* Timeline guideline indicator */}
-        <div class="timeline-guide" id="timeline-guide"></div>
-
         {slots.map((slot) => (
           <div
             class="activity-block"
@@ -223,19 +228,6 @@ export const TimeSlotGrid: FC<TimeSlotGridProps> = ({ slots, day }) => {
                 return endHour.toString().padStart(2, '0') + ':' + endMinute.toString().padStart(2, '0');
               }
               
-              // Show guideline on hover
-              btn.addEventListener('mouseenter', () => {
-                const { row } = getTimeAtViewportMiddle();
-                guide.style.gridRow = row;
-                guide.classList.add('visible');
-              });
-              
-              btn.addEventListener('mouseleave', () => {
-                if (!panel.classList.contains('open')) {
-                  guide.classList.remove('visible');
-                }
-              });
-              
               // Open form
               btn.addEventListener('click', () => {
                 panel.classList.add('open');
@@ -247,9 +239,6 @@ export const TimeSlotGrid: FC<TimeSlotGridProps> = ({ slots, day }) => {
                 document.getElementById('start_time').value = time;
                 document.getElementById('end_time').value = endTime;
                 
-                // Keep guideline visible
-                guide.classList.add('visible');
-                
                 // Focus description
                 setTimeout(() => document.getElementById('description').focus(), 100);
               });
@@ -257,7 +246,6 @@ export const TimeSlotGrid: FC<TimeSlotGridProps> = ({ slots, day }) => {
               // Close form
               function closeForm() {
                 panel.classList.remove('open');
-                guide.classList.remove('visible');
                 form.querySelector('form').reset();
               }
               
